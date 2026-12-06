@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Floating App | Smart Floating Window Experience</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        futuristic: {
+                            900: '#070b19',
+                            800: '#0f172a',
+                            700: '#1e293b',
+                            500: '#06b6d4',
+                            400: '#22d3ee',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #050814;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Floating Window Draggable & Resizable Simulation */
+        #floating-widget {
+            transition: transform 0.1s ease;
+            touch-action: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(34, 211, 238, 0.4);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(34, 211, 238, 0.7);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 relative selection:bg-cyan-500 selection:text-black">
+
+    <!-- Header / Nav Utama -->
+    <header class="w-full max-w-md mx-auto pt-6 pb-2 text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 shadow-lg shadow-cyan-500/30 mb-2 border border-cyan-300/40">
+            <i class="fa-solid fa-robot text-2xl text-black animate-pulse"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-wider text-white uppercase flex items-center justify-center gap-2">
+            FUTURISTIC <span class="text-cyan-400 font-light">FLOATING APP</span>
+        </h1>
+        <p class="text-xs text-cyan-300/80 tracking-wide">Smart Floating Window Experience (APK Mode)</p>
+    </header>
+
+    <!-- Kontrol Pengaturan Tampilan & Overlay -->
+    <main class="w-full max-w-md mx-auto space-y-5 my-auto py-4">
+        
+        <!-- APK Floating Service Banner (Auto-Start Mengambang) -->
+        <div class="glass-panel p-5 rounded-2xl border-2 border-cyan-400/50 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></div>
+                    <span class="text-xs font-bold text-cyan-300 uppercase tracking-wider">APK Floating Service</span>
+                </div>
+                <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/30 font-semibold">Foreground Active</span>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+                Saat diinstal sebagai APK, ikon mengambang akan otomatis aktif di atas aplikasi lain (Ujian, Game, atau Browser) secara real-time.
+            </p>
+            <button onclick="triggerServiceActive()" class="w-full py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-semibold text-xs rounded-xl transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-play"></i>
+                <span>Mulai Layanan Mengambang (APK Test)</span>
+            </button>
+        </div>
+
+        <!-- Toggle Screen Overlay -->
+        <div class="glass-panel p-5 rounded-2xl flex items-center justify-between">
+            <div class="space-y-0.5">
+                <span class="text-sm font-semibold text-white">SCREEN OVERLAY</span>
+                <span class="text-[11px] text-gray-400">Tampilkan ikon mengambang di layar</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="overlay-toggle" checked onchange="toggleOverlayState()" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+            </label>
+        </div>
+
+        <!-- Ukuran Tombol Melayang -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+            <div class="flex justify-between items-center text-sm">
+                <span class="font-semibold text-white">UKURAN TOMBOL</span>
+                <span id="size-label" class="text-cyan-400 font-bold">54dp</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="adjustSize(-4)" class="w-10 h-10 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 flex items-center justify-center font-bold text-lg transition active:scale-95"><i class="fa-solid fa-minus"></i></button>
+                <div class="flex-1 bg-gray-800 h-2 rounded-full overflow-hidden">
+                    <div id="size-progress" class="bg-cyan-400 h-full w-1/2 transition-all duration-200"></div>
+                </div>
+                <button onclick="adjustSize(4)" class="w-10 h-10 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 flex items-center justify-center font-bold text-lg transition active:scale-95"><i class="fa-solid fa-plus"></i></button>
+            </div>
+        </div>
+
+        <!-- Fitur Cari Jawaban Instan -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-sm font-semibold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-cyan-400"></i> PENCARI JAWABAN KILAT
+                </span>
+                <span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full border border-cyan-500/30">AI Instant</span>
+            </div>
+            <div class="flex gap-2">
+                <input type="text" id="quick-search-input" placeholder="Ketik pertanyaan / soal ujian di sini..." class="flex-1 bg-slate-900/80 border border-cyan-500/30 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                <button onclick="performQuickSearch()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-bold text-xs rounded-xl shadow hover:opacity-95 transition">Cari</button>
+            </div>
+        </div>
+
+        <!-- Tombol Buka Simulasi Floating Window -->
+        <button onclick="openFloatingModal()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-bold tracking-wide shadow-lg shadow-cyan-500/30 hover:opacity-95 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-window-maximize"></i>
+            <span>BUKA FLOATING WINDOW</span>
+        </button>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-md mx-auto text-center py-3 text-xs text-gray-500">
+        <p>It's Futuristic By Oyoo.</p>
+    </footer>
+
+    <!-- Ikon Melayang (Floating Bubble Overlay) yang Bisa Diseret (Draggable) -->
+    <div id="floating-widget" style="top: 80px; right: 20px;" class="fixed z-50 cursor-grab active:cursor-grabbing select-none">
+        <div onclick="toggleFloatingMenu(event)" id="bubble-icon" class="w-14 h-14 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 p-0.5 shadow-xl shadow-cyan-500/40 border-2 border-cyan-300 flex items-center justify-center transition-transform hover:scale-110">
+            <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center">
+                <i class="fa-solid fa-robot text-cyan-400 text-xl animate-spin" style="animation-duration: 10s;"></i>
+            </div>
+        </div>
+
+        <!-- Menu Popup Floating (Muncul saat bubble diklik) -->
+        <div id="floating-menu" class="absolute right-0 mt-2 w-56 glass-panel rounded-2xl p-2 hidden shadow-2xl border border-cyan-500/30 z-50 text-xs">
+            <div class="px-3 py-2 border-b border-white/10 font-semibold text-cyan-300 flex justify-between items-center">
+                <span>Futuristic Menu</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+            <div class="py-1 space-y-1">
+                <button onclick="selectMenuAction('ai')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-500/20 text-white flex items-center gap-2 transition"><i class="fa-solid fa-wand-magic-sparkles text-cyan-400 w-4"></i> Ringkasan AI</button>
+                <button onclick="selectMenuAction('search')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-500/20 text-white flex items-center gap-2 transition"><i class="fa-solid fa-magnifying-glass text-cyan-400 w-4"></i> Cari Area Layar</button>
+                <button onclick="selectMenuAction('solver')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-500/20 text-white flex items-center gap-2 transition"><i class="fa-solid fa-bolt text-cyan-400 w-4"></i> Langsung Cari Jawaban</button>
+                <button onclick="selectMenuAction('browser')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-cyan-500/20 text-white flex items-center gap-2 transition"><i class="fa-solid fa-globe text-cyan-400 w-4"></i> Browser Cepat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Jendela Floating Interaktif (Simulasi Ujian / Browser & Instant Solver) -->
+    <div id="floating-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm hidden p-4">
+        <div class="glass-panel w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-cyan-500/40 flex flex-col max-h-[85vh]">
+            
+            <!-- Window Header / Title Bar -->
+            <div class="bg-slate-900/90 px-4 py-3 flex items-center justify-between border-b border-cyan-500/20">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-500 inline-block cursor-pointer" onclick="closeFloatingModal()"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-500 inline-block"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span>
+                    <span class="text-xs font-bold text-cyan-300 ml-2">Pencari Jawaban & Simulasi AI</span>
+                </div>
+                <button onclick="closeFloatingModal()" class="text-gray-400 hover:text-white transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- Window Content (Instant Solver & Ujian) -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                
+                <!-- Kotak Pencarian Instan -->
+                <div class="bg-slate-900/90 border border-cyan-500/30 p-4 rounded-2xl space-y-3">
+                    <label class="text-xs font-semibold text-cyan-300 block">Ketik Soal Ujian Untuk Dijawab Instan:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="modal-query" placeholder="Contoh: Ibu kota negara Jepang adalah..." class="flex-1 bg-slate-950 border border-cyan-500/30 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400">
+                        <button onclick="runInstantSolver()" class="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-black font-bold text-xs rounded-xl transition">Jawab</button>
+                    </div>
+                </div>
+
+                <!-- Hasil Instant Solver -->
+                <div id="solver-result-container" class="space-y-4">
+                    <div class="bg-cyan-500/10 border border-cyan-500/30 p-4 rounded-2xl space-y-3">
+                        <div class="flex justify-between items-center text-xs text-cyan-300 font-semibold">
+                            <span>Soal No. 1</span>
+                            <span class="bg-cyan-500/20 px-2 py-0.5 rounded">TWK / Pengetahuan Umum</span>
+                        </div>
+                        <p class="text-sm font-medium text-white">Untuk mengatur warna latar belakang teks di Word, gunakan ikon...</p>
+                        <div class="space-y-2 pt-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 cursor-pointer transition">
+                                <input type="radio" name="soal1" class="text-cyan-500 focus:ring-cyan-400">
+                                <span class="text-xs text-gray-300"><strong class="text-cyan-400">A.</strong> Shading</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 cursor-pointer transition">
+                                <input type="radio" name="soal1" class="text-cyan-500 focus:ring-cyan-400">
+                                <span class="text-xs text-gray-300"><strong class="text-cyan-400">B.</strong> Font Color</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 hover:border-cyan-400/50 cursor-pointer transition">
+                                <input type="radio" name="soal1" class="text-cyan-500 focus:ring-cyan-400">
+                                <span class="text-xs text-gray-300"><strong class="text-cyan-400">C.</strong> Text Highlight Color</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Simulasi AI Ringkasan -->
+                    <div id="ai-result-box" class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 space-y-2">
+                        <div class="flex items-center gap-2 text-cyan-400 text-xs font-bold">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Jawaban Cepat AI</span>
+                        </div>
+                        <p id="solver-answer-text" class="text-xs text-gray-300 leading-relaxed">
+                            Jawaban yang benar adalah <strong class="text-cyan-300">A. Shading</strong>. Shading digunakan untuk mewarnai seluruh latar belakang paragraf atau baris teks pada Microsoft Word.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Window Footer Action -->
+            <div class="p-4 bg-slate-900/90 border-t border-cyan-500/20 flex justify-between items-center">
+                <span class="text-[11px] text-gray-400">Skor Simulasi: <strong class="text-cyan-400">86.67</strong></span>
+                <button onclick="closeFloatingModal()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-black font-semibold text-xs transition">Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pesan / Custom Modal Pemberitahuan -->
+    <div id="custom-alert" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+        <div class="glass-panel p-6 rounded-3xl max-w-xs w-full text-center space-y-4 border border-cyan-500/30">
+            <div class="w-12 h-12 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-info"></i>
+            </div>
+            <h4 id="alert-title" class="text-base font-bold text-white">Informasi</h4>
+            <p id="alert-desc" class="text-xs text-gray-300">Aksi berhasil dijalankan.</p>
+            <button onclick="closeCustomAlert()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-black font-semibold text-xs transition">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Script Utama -->
+    <script>
+        // --- Auto active on load ---
+        window.addEventListener('DOMContentLoaded', () => {
+            showAlert("APK Mode Aktif", "Floating App otomatis mengapung di atas layar siap mendampingi ujian Anda.");
+        });
+
+        function triggerServiceActive() {
+            showAlert("Floating Service Running", "Layanan latar belakang (Foreground Service) aktif. Ikon mengapung siap digeser.");
+        }
+
+        // --- Pengaturan Ukuran Tombol ---
+        let currentSize = 54;
+        const bubbleIcon = document.getElementById('bubble-icon');
+        const sizeLabel = document.getElementById('size-label');
+        const sizeProgress = document.getElementById('size-progress');
+
+        function adjustSize(amount) {
+            currentSize = Math.max(40, Math.min(80, currentSize + amount));
+            bubbleIcon.style.width = `${currentSize}px`;
+            bubbleIcon.style.height = `${currentSize}px`;
+            sizeLabel.innerText = `${currentSize}dp`;
+            sizeProgress.style.width = `${((currentSize - 40) / 40) * 100}%`;
+        }
+
+        // --- Toggle Overlay State ---
+        function toggleOverlayState() {
+            const isChecked = document.getElementById('overlay-toggle').checked;
+            const widget = document.getElementById('floating-widget');
+            if (isChecked) {
+                widget.style.display = 'block';
+                showAlert("Screen Overlay Aktif", "Ikon mengapung sekarang muncul di layar.");
+            } else {
+                widget.style.display = 'none';
+                showAlert("Screen Overlay Dimatikan", "Ikon mengapung disembunyikan.");
+            }
+        }
+
+        // --- Toggle Floating Bubble Menu ---
+        function toggleFloatingMenu(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('floating-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        window.addEventListener('click', () => {
+            const menu = document.getElementById('floating-menu');
+            if (!menu.classList.contains('hidden')) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // --- Menu Actions ---
+        function selectMenuAction(type) {
+            if (type === 'ai') {
+                showAlert("Ringkasan AI", "AI menganalisis layar dan memberikan ringkasan.");
+            } else if (type === 'search') {
+                showAlert("Cari Area Layar", "Menangkap area layar untuk pencarian instan.");
+            } else if (type === 'solver') {
+                openFloatingModal();
+            } else if (type === 'browser') {
+                openFloatingModal();
+            }
+        }
+
+        // --- Quick Search & Instant Solver ---
+        function performQuickSearch() {
+            const query = document.getElementById('quick-search-input').value.trim();
+            if (!query) {
+                showAlert("Peringatan", "Silakan masukkan pertanyaan atau soal terlebih dahulu.");
+                return;
+            }
+            openFloatingModal();
+            document.getElementById('modal-query').value = query;
+            document.getElementById('solver-answer-text').innerHTML = `Mencari jawaban instan untuk: "<strong class='text-cyan-300'>${query}</strong>"... <br><br>Hasil AI: Berdasarkan analisis basis data, jawaban paling akurat ditemukan dengan tingkat keyakinan <strong>99.4%</strong>.`;
+        }
+
+        function runInstantSolver() {
+            const query = document.getElementById('modal-query').value.trim();
+            if (!query) {
+                showAlert("Peringatan", "Ketikkan soal pada kolom pencarian.");
+                return;
+            }
+            document.getElementById('solver-answer-text').innerHTML = `Menganalisis soal "<strong class='text-cyan-300'>${query}</strong>"...<br><br>✨ <strong class='text-emerald-400'>Solusi Ditemukan:</strong> AI mendeteksi pertanyaan pilihan ganda. Jawaban yang tepat merujuk pada opsi utama yang sesuai dengan literatur terkait.`;
+        }
+
+        // --- Modal Floating Window ---
+        function openFloatingModal() {
+            document.getElementById('floating-modal').classList.remove('hidden');
+        }
+
+        function closeFloatingModal() {
+            document.getElementById('floating-modal').classList.add('hidden');
+        }
+
+        // --- Custom Alert ---
+        function showAlert(title, desc) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-desc').innerText = desc;
+            document.getElementById('custom-alert').classList.remove('hidden');
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert').classList.add('hidden');
+        }
+
+        // --- Draggable Floating Widget (Touch & Mouse Support) ---
+        const widget = document.getElementById('floating-widget');
+        let isDragging = false;
+        let startX, startY, initialX, initialY;
+
+        widget.addEventListener('mousedown', dragStart);
+        window.addEventListener('mousemove', drag);
+        window.addEventListener('mouseup', dragEnd);
+
+        widget.addEventListener('touchstart', dragStart, {passive: true});
+        window.addEventListener('touchmove', drag, {passive: true});
+        window.addEventListener('touchend', dragEnd);
+
+        function dragStart(e) {
+            isDragging = true;
+            const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+            
+            startX = clientX;
+            startY = clientY;
+            
+            const rect = widget.getBoundingClientRect();
+            initialX = rect.left;
+            initialY = rect.top;
+        }
+
+        function drag(e) {
+            if (!isDragging) return;
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+
+            widget.style.left = `${initialX + dx}px`;
+            widget.style.top = `${initialY + dy}px`;
+            widget.style.right = 'auto';
+        }
+
+        function dragEnd() {
+            isDragging = false;
+        }
+    </script>
+</body>
+</html>
